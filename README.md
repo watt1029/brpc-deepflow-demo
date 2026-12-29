@@ -51,6 +51,8 @@ client ──baidu_std──▶ svc-a(:8010) ──▶ svc-b(:8011) ──▶ sv
 
 结果输出：`results/<case>.csv`（逐请求时延与各级 cost）、`results/summary.jsonl`
 （客户端 avg/p50/p90/p99/max）、`results/summary.md`（汇总表 + 各服务自身耗时）。
+一次真实运行的结果见 [docs/sample-results/summary.md](docs/sample-results/summary.md)
+（Ubuntu 22.04 / 4C8G，8 用例 1800 请求 0 错误）。
 
 ## DeepFlow 部署与分析
 

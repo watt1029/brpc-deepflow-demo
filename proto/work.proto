@@ -1,0 +1,32 @@
+syntax = "proto2";
+package demo;
+option cc_generic_services = true;
+
+// 一次业务请求。payload 长度可变；
+// sleep_us_* 模拟各服务的阻塞等待（IO/锁/下游等待，不耗 CPU）；
+// cpu_us_*   模拟各服务的 CPU 密集计算（可被 On-CPU Profiling 捕获）。
+message WorkRequest {
+  optional bytes  payload    = 1;
+  optional uint64 log_id     = 2 [default = 0];  // 全链路透传，DeepFlow 映射为 x_request_id
+  optional uint32 sleep_us_a = 3 [default = 0];
+  optional uint32 sleep_us_b = 4 [default = 0];
+  optional uint32 sleep_us_c = 5 [default = 0];
+  optional uint32 cpu_us_a   = 6 [default = 0];
+  optional uint32 cpu_us_b   = 7 [default = 0];
+  optional uint32 cpu_us_c   = 8 [default = 0];
+}
+
+message WorkResponse {
+  optional bytes  payload   = 1;  // C 回显数据，制造响应方向流量
+  optional uint64 log_id    = 2;
+  // cost_us_* 为该服务处理本次请求的总耗时（含等待下游返回）。
+  // 自身耗时 = 本级 cost - 下一级 cost，例如 A_self = cost_a - cost_b。
+  optional uint64 cost_us_a = 3;
+  optional uint64 cost_us_b = 4;
+  optional uint64 cost_us_c = 5;
+  optional uint64 checksum  = 6;  // C 对 payload 计算的校验和
+}
+
+service WorkService {
+  rpc Process(WorkRequest) returns (WorkResponse);
+}
